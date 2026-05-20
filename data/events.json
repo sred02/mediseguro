@@ -1,0 +1,202 @@
+[
+  {
+    "id": 1,
+    "timestamp": "2026-05-20 11:33:43",
+    "tipo": "sgsi",
+    "mensaje": "Sistema MediSeguro iniciado",
+    "usuario": "sistema",
+    "ip": ""
+  },
+  {
+    "id": 2,
+    "timestamp": "2026-05-20 11:33:43",
+    "tipo": "sgsi",
+    "mensaje": "Sistema MediSeguro iniciado",
+    "usuario": "sistema",
+    "ip": ""
+  },
+  {
+    "id": 3,
+    "timestamp": "2026-05-20 11:34:38",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: admin",
+    "usuario": "admin",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 4,
+    "timestamp": "2026-05-20 11:35:00",
+    "tipo": "logout",
+    "mensaje": "Sesión cerrada",
+    "usuario": "admin",
+    "ip": ""
+  },
+  {
+    "id": 5,
+    "timestamp": "2026-05-20 11:35:16",
+    "tipo": "login_fail",
+    "mensaje": "Contraseña incorrecta para 'dr.garcia' (1/3 intentos)",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 6,
+    "timestamp": "2026-05-20 11:35:27",
+    "tipo": "login_fail",
+    "mensaje": "Contraseña incorrecta para 'dr.garcia' (2/3 intentos)",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 7,
+    "timestamp": "2026-05-20 11:35:35",
+    "tipo": "login_fail",
+    "mensaje": "Contraseña incorrecta para 'dr.garcia' (3/3 intentos)",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 8,
+    "timestamp": "2026-05-20 11:35:35",
+    "tipo": "suspicious",
+    "mensaje": "ALERTA: cuenta bloqueada 'dr.garcia' tras 3 intentos fallidos",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 9,
+    "timestamp": "2026-05-20 11:35:45",
+    "tipo": "suspicious",
+    "mensaje": "ALERTA: cuenta bloqueada 'dr.garcia' — demasiados intentos fallidos desde 127.0.0.1",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 10,
+    "timestamp": "2026-05-20 11:36:04",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: admin",
+    "usuario": "admin",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 11,
+    "timestamp": "2026-05-20 11:39:35",
+    "tipo": "logout",
+    "mensaje": "Sesión cerrada",
+    "usuario": "admin",
+    "ip": ""
+  },
+  {
+    "id": 12,
+    "timestamp": "2026-05-20 11:39:48",
+    "tipo": "suspicious",
+    "mensaje": "ALERTA: cuenta bloqueada 'dr.garcia' — demasiados intentos fallidos desde 127.0.0.1",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 13,
+    "timestamp": "2026-05-20 11:40:08",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: medico",
+    "usuario": "dr.lopez",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 14,
+    "timestamp": "2026-05-20 11:41:12",
+    "tipo": "message",
+    "mensaje": "Mensaje cifrado enviado a 'dr.garcia' — hash: f72bc173ce55e45c...",
+    "usuario": "dr.lopez",
+    "ip": ""
+  },
+  {
+    "id": 15,
+    "timestamp": "2026-05-20 11:41:28",
+    "tipo": "integrity",
+    "mensaje": "Verificación de integridad msg #1: OK",
+    "usuario": "dr.lopez",
+    "ip": ""
+  },
+  {
+    "id": 16,
+    "timestamp": "2026-05-20 11:41:36",
+    "tipo": "logout",
+    "mensaje": "Sesión cerrada",
+    "usuario": "dr.lopez",
+    "ip": ""
+  },
+  {
+    "id": 17,
+    "timestamp": "2026-05-20 11:41:51",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: admin",
+    "usuario": "admin",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 18,
+    "timestamp": "2026-05-20 11:41:56",
+    "tipo": "sgsi",
+    "mensaje": "Admin desbloqueó la cuenta de 'dr.garcia'",
+    "usuario": "admin",
+    "ip": ""
+  },
+  {
+    "id": 19,
+    "timestamp": "2026-05-20 11:42:25",
+    "tipo": "logout",
+    "mensaje": "Sesión cerrada",
+    "usuario": "admin",
+    "ip": ""
+  },
+  {
+    "id": 20,
+    "timestamp": "2026-05-20 11:42:42",
+    "tipo": "login_fail",
+    "mensaje": "Contraseña incorrecta para 'dr.garcia' (1/3 intentos)",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 21,
+    "timestamp": "2026-05-20 11:42:55",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: medico",
+    "usuario": "dr.garcia",
+    "ip": "127.0.0.1"
+  },
+  {
+    "id": 22,
+    "timestamp": "2026-05-20 11:43:06",
+    "tipo": "integrity",
+    "mensaje": "Verificación de integridad msg #1: OK",
+    "usuario": "dr.garcia",
+    "ip": ""
+  },
+  {
+    "id": 23,
+    "timestamp": "2026-05-20 13:07:15",
+    "tipo": "integrity",
+    "mensaje": "Verificación de integridad msg #1: OK",
+    "usuario": "dr.garcia",
+    "ip": ""
+  },
+  {
+    "id": 24,
+    "timestamp": "2026-05-20 13:07:31",
+    "tipo": "logout",
+    "mensaje": "Sesión cerrada",
+    "usuario": "dr.garcia",
+    "ip": ""
+  },
+  {
+    "id": 25,
+    "timestamp": "2026-05-20 13:07:45",
+    "tipo": "login_ok",
+    "mensaje": "Sesión iniciada correctamente — rol: admin",
+    "usuario": "admin",
+    "ip": "127.0.0.1"
+  }
+]

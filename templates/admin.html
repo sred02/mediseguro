@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediSeguro — Panel Admin</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; min-height: 100vh; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; }
+  .sidebar-logo { padding: 22px 20px 18px; border-bottom: 1px solid #334155; }
+  .sidebar-logo .title { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+  .sidebar-logo .role  { font-size: 12px; color: #2563eb; font-weight: 600; margin-top: 2px; }
+  .sidebar-logo .user  { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .nav { flex: 1; padding: 12px 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 13px; font-weight: 500; color: #94a3b8; cursor: pointer; border-left: 3px solid transparent; transition: all .15s; }
+  .nav-item:hover { background: #0f172a; color: #f1f5f9; }
+  .nav-item.active { background: #0f172a; color: #2563eb; border-left-color: #2563eb; }
+  .nav-item .icon { font-size: 17px; width: 20px; text-align: center; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid #334155; }
+  .btn-logout { width: 100%; padding: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 7px; color: #94a3b8; font-size: 13px; cursor: pointer; transition: all .15s; }
+  .btn-logout:hover { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; }
+  .topbar { padding: 16px 24px; border-bottom: 1px solid #334155; background: #1e293b; display: flex; align-items: center; justify-content: space-between; }
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-sub   { font-size: 13px; color: #64748b; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-ok  { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  .badge-warn{ background: #431407; color: #fb923c; border: 1px solid #9a3412; }
+  .badge-err { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+  .badge-info{ background: #0c1a3d; color: #60a5fa; border: 1px solid #1e3a5f; }
+
+  .content { flex: 1; padding: 24px; overflow-y: auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* STAT CARDS */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+  .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px 18px; }
+  .stat-card .num   { font-size: 28px; font-weight: 700; }
+  .stat-card .label { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .num-blue   { color: #60a5fa; }
+  .num-green  { color: #4ade80; }
+  .num-red    { color: #fca5a5; }
+  .num-orange { color: #fb923c; }
+
+  /* TABLES */
+  .table-wrap { background: #1e293b; border: 1px solid #334155; border-radius: 10px; overflow: hidden; }
+  .table-header { padding: 14px 18px; border-bottom: 1px solid #334155; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #0f172a; }
+  th { padding: 10px 14px; text-align: left; font-weight: 600; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  td { padding: 10px 14px; border-top: 1px solid #1e293b; color: #cbd5e1; }
+  tr:hover td { background: #0f172a; }
+  .mono { font-family: 'Courier New', monospace; font-size: 12px; color: #94a3b8; }
+
+  /* SGSI */
+  .sgsi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .sgsi-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 18px; }
+  .sgsi-card h3 { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #60a5fa; }
+  .sgsi-card p  { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+  .sgsi-card .domain { font-size: 11px; color: #475569; font-weight: 600; margin-bottom: 6px; }
+
+  /* BUTTON */
+  .btn-sm { padding: 5px 12px; font-size: 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; cursor: pointer; transition: all .15s; }
+  .btn-sm:hover { background: #1e3a5f; color: #60a5fa; border-color: #1e3a5f; }
+  .btn-unblock { border-color: #166534; color: #4ade80; }
+  .btn-unblock:hover { background: #052e16; }
+
+  /* FILTER BAR */
+  .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .filter-btn { padding: 5px 14px; font-size: 12px; border-radius: 20px; border: 1px solid #334155; background: #1e293b; color: #64748b; cursor: pointer; transition: all .15s; }
+  .filter-btn.active { background: #0c1a3d; color: #60a5fa; border-color: #1e3a5f; }
+
+  /* REFRESH */
+  .auto-badge { font-size: 11px; color: #475569; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div style="font-size:24px;margin-bottom:6px">🏥</div>
+    <div class="title">MediSeguro</div>
+    <div class="role">● Administrador</div>
+    <div class="user">{{ name }}</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPanel('accesos')" id="nav-accesos">
+      <span class="icon">👥</span> Control de accesos
+    </div>
+    <div class="nav-item" onclick="showPanel('sospechosos')" id="nav-sospechosos">
+      <span class="icon">⚠️</span> Accesos sospechosos
+    </div>
+    <div class="nav-item" onclick="showPanel('eventos')" id="nav-eventos">
+      <span class="icon">📋</span> Registro de eventos
+    </div>
+    <div class="nav-item" onclick="showPanel('sgsi')" id="nav-sgsi">
+      <span class="icon">🛡️</span> Controles SGSI
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-logout" onclick="window.location.href='/logout'">⬅ Cerrar sesión</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Control de accesos</div>
+      <div class="topbar-sub">Panel de administración — SGSI</div>
+    </div>
+    <div>
+      <span class="badge badge-ok">● Sistema activo</span>
+      <span class="auto-badge" style="margin-left:10px">Actualiza cada 10s</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- STATS (siempre visibles) -->
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-card"><div class="num num-blue"  id="stat-total">—</div><div class="label">Eventos totales</div></div>
+      <div class="stat-card"><div class="num num-green" id="stat-ok">—</div><div class="label">Logins exitosos</div></div>
+      <div class="stat-card"><div class="num num-red"   id="stat-fail">—</div><div class="label">Intentos fallidos</div></div>
+      <div class="stat-card"><div class="num num-orange" id="stat-susp">—</div><div class="label">Alertas sospechosas</div></div>
+    </div>
+
+    <!-- PANEL: CONTROL DE ACCESOS -->
+    <div class="panel active" id="panel-accesos">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span>Usuarios del sistema</span>
+          <button class="btn-sm" onclick="loadUsers()">↻ Refrescar</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Usuario</th><th>Nombre</th><th>Rol</th><th>Horario permitido</th><th>Estado</th><th>Acción</th>
+          </tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: ACCESOS SOSPECHOSOS -->
+    <div class="panel" id="panel-sospechosos">
+      <div class="table-wrap">
+        <div class="table-header">
+          <span>Eventos sospechosos detectados</span>
+          <button class="btn-sm" onclick="loadEvents()">↻ Refrescar</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>Timestamp</th><th>Usuario</th><th>IP</th><th>Detalle</th>
+          </tr></thead>
+          <tbody id="susp-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: REGISTRO DE EVENTOS -->
+    <div class="panel" id="panel-eventos">
+      <div class="filter-bar" id="filter-bar">
+        <button class="filter-btn active" onclick="filterEvents('all', this)">Todos</button>
+        <button class="filter-btn" onclick="filterEvents('login_ok', this)">Logins OK</button>
+        <button class="filter-btn" onclick="filterEvents('login_fail', this)">Fallos</button>
+        <button class="filter-btn" onclick="filterEvents('suspicious', this)">Sospechosos</button>
+        <button class="filter-btn" onclick="filterEvents('message', this)">Mensajes</button>
+        <button class="filter-btn" onclick="filterEvents('logout', this)">Logouts</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header">
+          <span>Log completo de eventos</span>
+          <button class="btn-sm" onclick="loadEvents()">↻ Refrescar</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th>#</th><th>Timestamp</th><th>Tipo</th><th>Usuario</th><th>Mensaje</th>
+          </tr></thead>
+          <tbody id="events-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL: SGSI -->
+    <div class="panel" id="panel-sgsi">
+      <div class="sgsi-grid">
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.9 | Control de acceso</div>
+          <h3>🔐 Autenticación y control de sesiones</h3>
+          <p>Implementar MFA (autenticación multifactor) para todos los roles. Bloqueo automático tras 3 intentos fallidos. Sesiones con timeout de 15 minutos de inactividad. RBAC con 3 roles diferenciados: admin, médico, externo.</p>
+        </div>
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.10 | Criptografía</div>
+          <h3>🔒 Cifrado de comunicaciones médicas</h3>
+          <p>Cifrado AES-256 para mensajes clínicos en reposo. TLS 1.3 obligatorio en todos los canales HTTP. Hash SHA-256 para verificación de integridad en cada transacción. Prohibir algoritmos débiles: MD5, SHA-1, DES, RC4.</p>
+        </div>
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.12 | Seguridad operacional</div>
+          <h3>📊 Monitoreo y gestión de logs</h3>
+          <p>Registro de todos los eventos de seguridad con timestamp e IP. Alertas automáticas ante comportamientos anómalos. Revisión semanal de logs por el administrador. Retención de logs mínimo 2 años según Resolución 2654/2019.</p>
+        </div>
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.16 | Gestión de incidentes</div>
+          <h3>🚨 Respuesta a incidentes</h3>
+          <p>Clasificación por severidad: Crítico (respuesta en 1h), Alto (4h), Medio (24h). Procedimiento de escalada al CISO. Análisis forense post-incidente. Notificación a SIC según Ley 1581/2012 en máximo 15 días hábiles.</p>
+        </div>
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.7 | Seguridad del personal</div>
+          <h3>🎓 Capacitación en seguridad</h3>
+          <p>Formación obligatoria semestral para todo el personal médico y administrativo. Simulacros de phishing trimestrales. Política de escritorio limpio. Acuerdos de confidencialidad firmados al ingreso.</p>
+        </div>
+        <div class="sgsi-card">
+          <div class="domain">ISO 27001 — A.18 | Cumplimiento normativo</div>
+          <h3>⚖️ Marco legal colombiano</h3>
+          <p>Ley 1581/2012 — Protección de datos personales. Resolución 2654/2019 — Telesalud. CONPES 3854 — Política Nacional de Seguridad Digital. Auditoría interna semestral. Revisión anual del SGSI por la dirección.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let allEvents = [];
+  let currentFilter = 'all';
+
+  const TYPE_LABELS = {
+    login_ok:   ['✅ Login OK',    'badge-ok'],
+    login_fail: ['❌ Login fallo', 'badge-err'],
+    logout:     ['🔓 Logout',      'badge-info'],
+    message:    ['✉ Mensaje',      'badge-info'],
+    integrity:  ['🔍 Integridad',  'badge-info'],
+    suspicious: ['⚠️ Sospechoso',  'badge-warn'],
+    sgsi:       ['🛡 SGSI',        'badge-info'],
+  };
+
+  function showPanel(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-'+name).classList.add('active');
+    document.getElementById('nav-'+name).classList.add('active');
+    const titles = {
+      accesos: 'Control de accesos', sospechosos: 'Accesos sospechosos',
+      eventos: 'Registro de eventos', sgsi: 'Controles SGSI'
+    };
+    document.getElementById('topbar-title').textContent = titles[name];
+    if (name === 'eventos' || name === 'sospechosos') loadEvents();
+    if (name === 'accesos') loadUsers();
+  }
+
+  async function loadStats() {
+    const r = await fetch('/api/stats');
+    const s = await r.json();
+    document.getElementById('stat-total').textContent = s.total;
+    document.getElementById('stat-ok').textContent    = s.logins_ok;
+    document.getElementById('stat-fail').textContent  = s.logins_fail;
+    document.getElementById('stat-susp').textContent  = s.suspicious;
+  }
+
+  async function loadEvents() {
+    const r = await fetch('/api/events');
+    allEvents = await r.json();
+    renderEvents();
+    renderSuspicious();
+  }
+
+  function renderEvents() {
+    const tbody = document.getElementById('events-tbody');
+    const filtered = currentFilter === 'all' ? allEvents : allEvents.filter(e => e.tipo === currentFilter);
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#475569;padding:24px">Sin eventos registrados</td></tr>';
+      return;
+    }
+    tbody.innerHTML = filtered.map(e => {
+      const [label, cls] = TYPE_LABELS[e.tipo] || [e.tipo, 'badge-info'];
+      return `<tr>
+        <td class="mono">#${e.id}</td>
+        <td class="mono">${e.timestamp}</td>
+        <td><span class="badge ${cls}">${label}</span></td>
+        <td>${e.usuario}</td>
+        <td>${e.mensaje}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderSuspicious() {
+    const tbody = document.getElementById('susp-tbody');
+    const susp  = allEvents.filter(e => e.tipo === 'suspicious' || e.tipo === 'login_fail');
+    if (!susp.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#475569;padding:24px">No se han detectado accesos sospechosos ✅</td></tr>';
+      return;
+    }
+    tbody.innerHTML = susp.map(e => {
+      const [label, cls] = TYPE_LABELS[e.tipo] || [e.tipo, 'badge-info'];
+      return `<tr>
+        <td class="mono">${e.timestamp}</td>
+        <td>${e.usuario}</td>
+        <td class="mono">${e.ip || '—'}</td>
+        <td><span class="badge ${cls}">${label}</span> ${e.mensaje}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterEvents(tipo, btn) {
+    currentFilter = tipo;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEvents();
+  }
+
+  async function loadUsers() {
+    const r  = await fetch('/api/users_status');
+    const us = await r.json();
+    const tbody = document.getElementById('users-tbody');
+    tbody.innerHTML = us.map(u => `<tr>
+      <td class="mono">${u.username}</td>
+      <td>${u.name}</td>
+      <td><span class="badge badge-info">${u.role}</span></td>
+      <td class="mono">${u.hours}</td>
+      <td>${u.blocked
+        ? '<span class="badge badge-err">🔒 Bloqueado</span>'
+        : '<span class="badge badge-ok">✅ Activo</span>'
+      }</td>
+      <td>${u.blocked
+        ? `<button class="btn-sm btn-unblock" onclick="unblock('${u.username}')">Desbloquear</button>`
+        : '—'
+      }</td>
+    </tr>`).join('');
+  }
+
+  async function unblock(username) {
+    await fetch('/api/unblock', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username})
+    });
+    loadUsers();
+    loadStats();
+  }
+
+  // Carga inicial y refresco automático
+  loadStats();
+  loadEvents();
+  loadUsers();
+  setInterval(() => { loadStats(); loadEvents(); loadUsers(); }, 10000);
+</script>
+</body>
+</html>

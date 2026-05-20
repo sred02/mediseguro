@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediSeguro — Panel Médico</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; display: flex; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; min-height: 100vh; background: #1e293b; border-right: 1px solid #334155; display: flex; flex-direction: column; }
+  .sidebar-logo { padding: 22px 20px 18px; border-bottom: 1px solid #334155; }
+  .sidebar-logo .title { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+  .sidebar-logo .role  { font-size: 12px; color: #059669; font-weight: 600; margin-top: 2px; }
+  .sidebar-logo .user  { font-size: 12px; color: #64748b; margin-top: 2px; }
+  .nav { flex: 1; padding: 12px 0; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 13px; font-weight: 500; color: #94a3b8; cursor: pointer; border-left: 3px solid transparent; transition: all .15s; }
+  .nav-item:hover { background: #0f172a; color: #f1f5f9; }
+  .nav-item.active { background: #0f172a; color: #059669; border-left-color: #059669; }
+  .nav-item .icon { font-size: 17px; width: 20px; text-align: center; }
+  .sidebar-footer { padding: 16px 20px; border-top: 1px solid #334155; }
+  .btn-logout { width: 100%; padding: 8px; background: #1e293b; border: 1px solid #334155; border-radius: 7px; color: #94a3b8; font-size: 13px; cursor: pointer; transition: all .15s; }
+  .btn-logout:hover { background: #450a0a; border-color: #7f1d1d; color: #fca5a5; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { padding: 16px 24px; border-bottom: 1px solid #334155; background: #1e293b; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+  .topbar-title { font-size: 16px; font-weight: 600; }
+  .topbar-sub   { font-size: 13px; color: #64748b; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-ok   { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  .badge-err  { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+  .badge-info { background: #0c1a3d; color: #60a5fa; border: 1px solid #1e3a5f; }
+  .badge-warn { background: #431407; color: #fb923c; border: 1px solid #9a3412; }
+  .badge-me   { background: #042f2e; color: #2dd4bf; border: 1px solid #0f766e; }
+  .badge-them { background: #2e1065; color: #c4b5fd; border: 1px solid #6d28d9; }
+
+  .content { flex: 1; padding: 24px; overflow-y: auto; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* COMPOSE */
+  .compose-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 20px; margin-bottom: 20px; }
+  .compose-box h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: #94a3b8; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: #64748b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  select, textarea {
+    width: 100%; padding: 10px 14px;
+    background: #0f172a; border: 1px solid #334155;
+    border-radius: 8px; color: #f1f5f9; font-size: 14px;
+    font-family: inherit; outline: none; transition: border-color .2s; resize: vertical;
+  }
+  select:focus, textarea:focus { border-color: #059669; }
+  .btn-send {
+    padding: 10px 22px; background: #059669; border: none; border-radius: 8px;
+    color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; transition: background .2s;
+  }
+  .btn-send:hover { background: #047857; }
+  .btn-send:disabled { background: #1e293b; color: #475569; cursor: not-allowed; }
+
+  /* RESULT BOX */
+  .result-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 14px; margin-top: 14px; display: none; }
+  .result-box .r-label { font-size: 11px; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  .result-box .r-val { font-family: 'Courier New', monospace; font-size: 12px; color: #94a3b8; word-break: break-all; line-height: 1.5; }
+  .result-box .r-val.green { color: #4ade80; }
+  .result-box .r-val.red   { color: #fca5a5; }
+
+  /* MESSAGES */
+  .msg-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 10px; }
+  .msg-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .msg-header .id   { font-size: 12px; color: #475569; font-family: 'Courier New', monospace; }
+  .msg-header .time { font-size: 12px; color: #475569; margin-left: auto; }
+  .msg-body { margin-bottom: 10px; }
+  .msg-body .section-lbl { font-size: 11px; color: #475569; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; margin-top: 8px; }
+  .msg-body .plain-text { font-size: 14px; color: #e2e8f0; line-height: 1.5; }
+  .msg-body .cipher-text { font-family: 'Courier New', monospace; font-size: 11px; color: #475569; word-break: break-all; }
+  .msg-body .hash-text   { font-family: 'Courier New', monospace; font-size: 11px; color: #334155; word-break: break-all; }
+  .msg-footer { display: flex; align-items: center; gap: 8px; }
+  .btn-verify { padding: 5px 14px; font-size: 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #94a3b8; cursor: pointer; transition: all .15s; }
+  .btn-verify:hover { background: #0c2340; color: #60a5fa; border-color: #1e3a5f; }
+  .integrity-ok   { color: #4ade80; font-size: 12px; font-weight: 600; }
+  .integrity-fail { color: #fca5a5; font-size: 12px; font-weight: 600; }
+  .empty-state { text-align: center; padding: 40px 20px; color: #475569; font-size: 14px; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 4px; width: fit-content; }
+  .tab { padding: 6px 16px; font-size: 13px; border-radius: 6px; cursor: pointer; color: #64748b; font-weight: 500; transition: all .15s; }
+  .tab.active { background: #059669; color: #fff; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div style="font-size:24px;margin-bottom:6px">🩺</div>
+    <div class="title">MediSeguro</div>
+    <div class="role">● Médico</div>
+    <div class="user">{{ name }}</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item active" onclick="showPanel('enviar')" id="nav-enviar">
+      <span class="icon">✉️</span> Enviar mensaje
+    </div>
+    <div class="nav-item" onclick="showPanel('bandeja')" id="nav-bandeja">
+      <span class="icon">📥</span> Bandeja de mensajes
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="btn-logout" onclick="window.location.href='/logout'">⬅ Cerrar sesión</button>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Enviar mensaje cifrado</div>
+      <div class="topbar-sub">{{ name }} — canal seguro SGSI</div>
+    </div>
+    <span class="badge badge-ok">🔒 Canal cifrado activo</span>
+  </div>
+
+  <div class="content">
+
+    <!-- PANEL: ENVIAR -->
+    <div class="panel active" id="panel-enviar">
+      <div class="compose-box">
+        <h3>✉ Nuevo mensaje médico cifrado</h3>
+        <div class="field">
+          <label>Destinatario</label>
+          <select id="recipient">
+            <option value="">Cargando...</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Mensaje clínico</label>
+          <textarea id="message" rows="5" placeholder="Ej: Paciente: Ana Torres, 52 años. Diagnóstico: Hipertensión grado II. Recomendación: Losartán 50mg diario..."></textarea>
+        </div>
+        <button class="btn-send" id="btn-send" onclick="sendMessage()">🔒 Cifrar y enviar</button>
+
+        <div class="result-box" id="send-result">
+          <div style="margin-bottom:12px">
+            <div class="r-label">✅ Mensaje enviado y cifrado</div>
+          </div>
+          <div class="r-label">Texto cifrado (XOR-hex)</div>
+          <div class="r-val" id="res-cipher"></div>
+          <div class="r-label" style="margin-top:10px">Hash SHA-256 (integridad)</div>
+          <div class="r-val" id="res-hash"></div>
+          <div style="margin-top:10px;font-size:12px;color:#64748b">
+            💡 El texto cifrado se almacena en el servidor. Solo el destinatario puede leerlo descifrado.
+          </div>
+        </div>
+      </div>
+
+      <!-- Info criptografía -->
+      <div style="background:#1e293b;border:1px solid #334155;border-radius:10px;padding:18px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px;color:#94a3b8">🔐 ¿Cómo funciona el cifrado?</div>
+        <div style="font-size:13px;color:#64748b;line-height:1.7">
+          <strong style="color:#94a3b8">1. Cifrado XOR:</strong> cada carácter del mensaje se combina con la clave <code style="color:#059669;font-family:'Courier New',monospace">MediSeguro2026</code> usando la operación XOR bit a bit. El resultado se convierte a hexadecimal.<br><br>
+          <strong style="color:#94a3b8">2. Hash SHA-256:</strong> se genera una huella digital única del mensaje original. Si alguien modifica el texto cifrado, el hash no coincidirá al verificar → alerta de integridad.<br><br>
+          <strong style="color:#94a3b8">3. Persistencia:</strong> los mensajes se guardan en <code style="color:#059669;font-family:'Courier New',monospace">data/messages.json</code> y son accesibles entre sesiones para el remitente y destinatario.
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL: BANDEJA -->
+    <div class="panel" id="panel-bandeja">
+      <div class="tabs">
+        <div class="tab active" onclick="filterMsgs('all', this)">Todos</div>
+        <div class="tab" onclick="filterMsgs('sent', this)">Enviados</div>
+        <div class="tab" onclick="filterMsgs('received', this)">Recibidos</div>
+      </div>
+      <div id="messages-list"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const ME = "{{ user }}";
+  let allMessages = [];
+  let msgFilter   = 'all';
+
+  function showPanel(name) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('panel-'+name).classList.add('active');
+    document.getElementById('nav-'+name).classList.add('active');
+    const titles = { enviar: 'Enviar mensaje cifrado', bandeja: 'Bandeja de mensajes' };
+    document.getElementById('topbar-title').textContent = titles[name];
+    if (name === 'bandeja') loadMessages();
+  }
+
+  // ── Cargar destinatarios ─────────────────────────────────────────────────────
+  async function loadRecipients() {
+    const r  = await fetch('/api/medicos_list');
+    const ms = await r.json();
+    const sel = document.getElementById('recipient');
+    if (!ms.length) {
+      sel.innerHTML = '<option value="">No hay otros médicos</option>';
+      return;
+    }
+    sel.innerHTML = ms.map(m => `<option value="${m.username}">${m.name} (${m.username})</option>`).join('');
+  }
+
+  // ── Enviar mensaje ───────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const message   = document.getElementById('message').value.trim();
+    const recipient = document.getElementById('recipient').value;
+    const btn       = document.getElementById('btn-send');
+    const resBox    = document.getElementById('send-result');
+
+    if (!message) { alert('Escribe un mensaje antes de enviar.'); return; }
+    if (!recipient) { alert('Selecciona un destinatario.'); return; }
+
+    btn.disabled = true;
+    btn.textContent = '⏳ Enviando...';
+    resBox.style.display = 'none';
+
+    const r    = await fetch('/api/send_message', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ message, recipient })
+    });
+    const data = await r.json();
+
+    btn.disabled = false;
+    btn.textContent = '🔒 Cifrar y enviar';
+
+    if (data.ok) {
+      document.getElementById('res-cipher').textContent = data.encrypted;
+      document.getElementById('res-hash').textContent   = data.hash;
+      resBox.style.display = 'block';
+      document.getElementById('message').value = '';
+    } else {
+      alert('Error: ' + data.msg);
+    }
+  }
+
+  // ── Cargar mensajes ──────────────────────────────────────────────────────────
+  async function loadMessages() {
+    const r = await fetch('/api/my_messages');
+    allMessages = await r.json();
+    renderMessages();
+  }
+
+  function filterMsgs(f, btn) {
+    msgFilter = f;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    renderMessages();
+  }
+
+  function renderMessages() {
+    const container = document.getElementById('messages-list');
+    let msgs = allMessages;
+    if (msgFilter === 'sent')     msgs = allMessages.filter(m => m.from === ME);
+    if (msgFilter === 'received') msgs = allMessages.filter(m => m.to   === ME);
+
+    if (!msgs.length) {
+      container.innerHTML = '<div class="empty-state">📭 No hay mensajes en esta bandeja.</div>';
+      return;
+    }
+
+    container.innerHTML = msgs.map(m => {
+      const isSent = m.from === ME;
+      const dirBadge = isSent
+        ? `<span class="badge badge-me">↑ Enviado a ${m.to}</span>`
+        : `<span class="badge badge-them">↓ Recibido de ${m.from_name}</span>`;
+
+      return `<div class="msg-card" id="msg-${m.id}">
+        <div class="msg-header">
+          <span class="id">#${m.id}</span>
+          ${dirBadge}
+          <span class="time">${m.timestamp}</span>
+        </div>
+        <div class="msg-body">
+          <div class="section-lbl">Mensaje descifrado</div>
+          <div class="plain-text">${escHtml(m.decrypted)}</div>
+          <div class="section-lbl">Texto cifrado (almacenado)</div>
+          <div class="cipher-text">${m.encrypted.slice(0,80)}...</div>
+          <div class="section-lbl">Hash SHA-256</div>
+          <div class="hash-text">${m.hash}</div>
+        </div>
+        <div class="msg-footer">
+          <button class="btn-verify" onclick="verifyMsg(${m.id})">🔍 Verificar integridad</button>
+          <span id="integrity-${m.id}"></span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function verifyMsg(id) {
+    const r    = await fetch('/api/verify_integrity', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id })
+    });
+    const data = await r.json();
+    const el   = document.getElementById('integrity-'+id);
+    if (!data.ok) { el.textContent = '⚠ Error al verificar'; return; }
+    el.innerHTML = data.intact
+      ? '<span class="integrity-ok">✅ Íntegro — hash coincide</span>'
+      : '<span class="integrity-fail">❌ ALERTA — hash no coincide, mensaje alterado</span>';
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // Init
+  loadRecipients();
+  loadMessages();
+</script>
+</body>
+</html>
